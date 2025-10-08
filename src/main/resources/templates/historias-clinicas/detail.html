@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::actions})}">
+
+<head>
+    <title>Historia Clínica</title>
+</head>
+
+<body>
+    <div th:fragment="actions">
+        <a th:href="@{/antecedentes-medicos/nuevo/{id}(id=${historia.idHistoria})}" class="btn btn-success"
+            th:if="${historia.estado == 'ACTIVA'}">
+            <i class="fas fa-plus"></i> Nuevo Antecedente
+        </a>
+        <a th:href="@{/pacientes/ver/{id}(id=${historia.idPaciente})}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver al Paciente
+        </a>
+    </div>
+
+    <div th:fragment="content">
+        <!-- Alertas -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row">
+            <!-- Información de la Historia Clínica -->
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-notes-medical"></i> Información Historia
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-5 fw-bold">Paciente:</div>
+                            <div class="col-sm-7">
+                                <a th:href="@{/pacientes/ver/{id}(id=${historia.idPaciente})}">
+                                    <span
+                                        th:text="${historia.nombresPaciente + ' ' + historia.apellidosPaciente}"></span>
+                                </a>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-5 fw-bold">DNI:</div>
+                            <div class="col-sm-7" th:text="${historia.dniPaciente}">12345678</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-5 fw-bold">Fecha Apertura:</div>
+                            <div class="col-sm-7"
+                                th:text="${#temporals.format(historia.fechaApertura, 'dd/MM/yyyy HH:mm')}">01/01/2024
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-5 fw-bold">Estado:</div>
+                            <div class="col-sm-7">
+                                <span th:if="${historia.estado == 'ACTIVA'}" class="badge bg-success">Activa</span>
+                                <span th:if="${historia.estado == 'ARCHIVADA'}"
+                                    class="badge bg-secondary">Archivada</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-5 fw-bold">Total Antecedentes:</div>
+                            <div class="col-sm-7">
+                                <span class="badge bg-info" th:text="${antecedentes.size()}">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones -->
+                <!-- <div class="card">
+                    <div class="card-header bg-warning">
+                        <h6 class="card-title mb-0">Acciones</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/antecedentes-medicos/nuevo/{id}(id=${historia.idHistoria})}"
+                                class="btn btn-success btn-sm" th:if="${historia.estado == 'ACTIVA'}">
+                                <i class="fas fa-plus"></i> Agregar Antecedente
+                            </a>
+                            <a th:href="@{/pacientes/ver/{id}(id=${historia.idPaciente})}" class="btn btn-info btn-sm">
+                                <i class="fas fa-user"></i> Ver Paciente
+                            </a>
+                            <button th:if="${historia.estado == 'ACTIVA'}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-archive"></i> Archivar Historia
+                            </button>
+                            <button th:if="${historia.estado == 'ARCHIVADA'}" class="btn btn-success btn-sm">
+                                <i class="fas fa-folder-open"></i> Activar Historia
+                            </button>
+                        </div>
+                    </div>
+                </div> -->
+            </div>
+
+            <!-- Antecedentes Médicos -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-file-medical"></i> Antecedentes Médicos
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div th:if="${#lists.isEmpty(antecedentes)}" class="text-center text-muted py-4">
+                            <i class="fas fa-file-medical-alt fa-3x mb-3"></i>
+                            <p>No hay antecedentes médicos registrados</p>
+                            <a th:href="@{/antecedentes-medicos/nuevo/{id}(id=${historia.idHistoria})}"
+                                class="btn btn-success" th:if="${historia.estado == 'ACTIVA'}">
+                                <i class="fas fa-plus"></i> Registrar Primer Antecedente
+                            </a>
+                        </div>
+
+                        <div th:if="${!#lists.isEmpty(antecedentes)}" class="accordion" id="accordionAntecedentes">
+                            <!-- Alergias -->
+                            <div class="accordion-item"
+                                th:if="${antecedentes.?[tipo == 'ALERGIA'] != null and #lists.size(antecedentes.?[tipo == 'ALERGIA']) > 0}">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseAlergias" style="background-color: #fff3cd;">
+                                        <i class="fas fa-allergies text-warning me-2"></i>
+                                        Alergias
+                                        <span class="badge bg-warning ms-2"
+                                            th:text="${#lists.size(antecedentes.?[tipo == 'ALERGIA'])}">0</span>
+                                    </button>
+                                </h2>
+                                <div id="collapseAlergias" class="accordion-collapse collapse show">
+                                    <div class="accordion-body">
+                                        <div th:each="antecedente : ${antecedentes.?[tipo == 'ALERGIA']}"
+                                            class="card mb-2">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h6 class="card-title" th:text="${antecedente.descripcion}">
+                                                            Descripción</h6>
+                                                        <p class="card-text mb-1">
+                                                            <small class="text-muted">
+                                                                <strong>Gravedad:</strong>
+                                                                <span th:text="${antecedente.gravedad}">Leve</span> |
+                                                                <strong>Estado:</strong>
+                                                                <span
+                                                                    th:class="${antecedente.estado == 'ACTIVO'} ? 'text-success' : 'text-secondary'"
+                                                                    th:text="${antecedente.estado}">Activo</span>
+                                                            </small>
+                                                        </p>
+                                                        <p class="card-text" th:if="${antecedente.fechaDiagnostico}">
+                                                            <small class="text-muted">
+                                                                <strong>Diagnosticado:</strong>
+                                                                <span
+                                                                    th:text="${#temporals.format(antecedente.fechaDiagnostico, 'dd/MM/yyyy')}">01/01/2024</span>
+                                                            </small>
+                                                        </p>
+                                                    </div>
+                                                    <div class="align-self-start">
+                                                        <span th:class="${antecedente.gravedad == 'LEVE' ? 'badge bg-success' : (antecedente.gravedad == 'MODERADO' ? 'badge bg-warning' : 'badge bg-danger')}"
+                                                            th:text="${antecedente.gravedad}">Leve</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Enfermedades Previas -->
+                            <div class="accordion-item"
+                                th:if="${antecedentes.?[tipo == 'ENFERMEDAD_PREVIO'] != null and #lists.size(antecedentes.?[tipo == 'ENFERMEDAD_PREVIO']) > 0}">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseEnfermedades" style="background-color: #f8d7da;">
+                                        <i class="fas fa-disease text-danger me-2"></i>
+                                        Enfermedades Previas
+                                        <span class="badge bg-danger ms-2"
+                                            th:text="${#lists.size(antecedentes.?[tipo == 'ENFERMEDAD_PREVIO'])}">0</span>
+                                    </button>
+                                </h2>
+                                <div id="collapseEnfermedades" class="accordion-collapse collapse">
+                                    <div class="accordion-item"
+                                        th:if="${antecedentes.?[tipo == 'ENFERMEDAD_PREVIO'] != null and #lists.size(antecedentes.?[tipo == 'ENFERMEDAD_PREVIO']) > 0}">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                                data-bs-target="#collapseEnfermedades" style="background-color: #d1e7dd;">
+                                                <i class="fas fa-virus text-success me-2"></i>
+                                                Enfermedades Previas
+                                                <span class="badge bg-success ms-2"
+                                                    th:text="${#lists.size(antecedentes.?[tipo == 'ENFERMEDAD_PREVIO'])}">0</span>
+                                            </button>
+                                        </h2>
+                                        <div id="collapseEnfermedades" class="accordion-collapse collapse">
+                                            <div class="accordion-body">
+                                                <div th:each="antecedente : ${antecedentes.?[tipo == 'ENFERMEDAD_PREVIO']}"
+                                                    class="card mb-2">
+                                                            </small>
+                                                        </p>
+                                                        <p class="card-text" th:if="${antecedente.fechaDiagnostico}">
+                                                            <small class="text-muted">
+                                                                <strong>Diagnosticado:</strong>
+                                                                <span
+                                                                    th:text="${#temporals.format(antecedente.fechaDiagnostico, 'dd/MM/yyyy')}">01/01/2024</span>
+                                                            </small>
+                                                        </p>
+                                                    </div>
+                                                    <div class="align-self-start">
+                                                        <span th:class="${antecedente != null and antecedente.estado == 'ACTIVO' ? 'badge bg-danger' : (antecedente != null and antecedente.estado == 'CRONICO' ? 'badge bg-warning' : 'badge bg-success')}"
+                                                            th:text="${antecedente != null ? antecedente.estado : ''}">Activo</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cirugías -->
+                            <div class="accordion-item"
+                                th:if="${antecedentes.?[tipo == 'CIRUGIA'] != null and #lists.size(antecedentes.?[tipo == 'CIRUGIA']) > 0}">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseCirugias" style="background-color: #d1ecf1;">
+                                        <i class="fas fa-syringe text-info me-2"></i>
+                                        Cirugías
+                                        <span class="badge bg-info ms-2"
+                                            th:text="${#lists.size(antecedentes.?[tipo == 'CIRUGIA'])}">0</span>
+                                    </button>
+                                </h2>
+                                <div id="collapseCirugias" class="accordion-collapse collapse">
+                                    <div class="accordion-body">
+                                        <div th:each="antecedente : ${antecedentes.?[tipo == 'CIRUGIA']}"
+                                            class="card mb-2">
+                                            <div class="card-body">
+                                                <div class="d-flex justify-content-between">
+                                                    <div>
+                                                        <h6 class="card-title" th:text="${antecedente.descripcion}">
+                                                            Descripción</h6>
+                                                        <p class="card-text mb-1">
+                                                            <small class="text-muted">
+                                                                <strong>Estado:</strong>
+                                                                <span
+                                                                    th:class="${antecedente.estado == 'RESUELTO'} ? 'text-success' : 'text-warning'"
+                                                                    th:text="${antecedente.estado}">Resuelto</span>
+                                                            </small>
+                                                        </p>
+                                                        <p class="card-text" th:if="${antecedente.fechaDiagnostico}">
+                                                            <small class="text-muted">
+                                                                <strong>Fecha cirugía:</strong>
+                                                                <span
+                                                                    th:text="${#temporals.format(antecedente.fechaDiagnostico, 'dd/MM/yyyy')}">01/01/2024</span>
+                                                            </small>
+                                                        </p>
+                                                    </div>
+                                                    <div class="align-self-start">
+                                                        <span class="badge bg-info">Cirugía</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Otros -->
+                            <div class="accordion-item"
+                                th:if="${antecedentes.?[tipo == 'OTRO'] != null and #lists.size(antecedentes.?[tipo == 'OTRO']) > 0}">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                        data-bs-target="#collapseOtros" style="background-color: #e2e3e5;">
+                                        <i class="fas fa-stethoscope text-secondary me-2"></i>
+                                        Otros Antecedentes
+                                        <span class="badge bg-secondary ms-2"
+                                            th:text="${#lists.size(antecedentes.?[tipo == 'OTRO'])}">0</span>
+                                    </button>
+                                </h2>
+                                <div id="collapseOtros" class="accordion-collapse collapse">
+                                    <div class="accordion-body">
+                                        <div th:each="antecedente : ${antecedentes.?[tipo == 'OTRO']}"
+                                            class="card mb-2">
+                                            <div class="card-body">
+                                                <h6 class="card-title" th:text="${antecedente.descripcion}">Descripción
+                                                </h6>
+                                                <p class="card-text mb-1" th:if="${antecedente.fechaDiagnostico}">
+                                                    <small class="text-muted">
+                                                        <strong>Fecha:</strong>
+                                                        <span
+                                                            th:text="${#temporals.format(antecedente.fechaDiagnostico, 'dd/MM/yyyy')}">01/01/2024</span>
+                                                    </small>
+                                                </p>
+                                                <p class="card-text">
+                                                    <small class="text-muted">
+                                                        <strong>Estado:</strong>
+                                                        <span th:text="${antecedente.estado}">Activo</span>
+                                                    </small>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

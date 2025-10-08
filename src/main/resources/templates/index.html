@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:fragment="title">Inicio</title>
+</head>
+<body th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::actions})}">
+    <div th:fragment="content">
+        <div class="row">
+            <div class="col-12">
+                <div class="jumbotron bg-light p-5 rounded">
+                    <h1 class="display-4">Bienvenido al Sistema Hospitalario</h1>
+                    <p class="lead">Sistema integrado de gestión hospitalaria</p>
+                    <hr class="my-4">
+                    <p>Gestiona pacientes, historias clínicas y antecedentes médicos de forma eficiente.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-4">
+                <div class="card text-white bg-primary mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Pacientes</h5>
+                                <p class="card-text" th:text="${estadisticas.pacientesActivos} + ' activos'">0 activos</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-users fa-2x"></i>
+                            </div>
+                        </div>
+                        <a th:href="@{/pacientes}" class="btn btn-light btn-sm mt-2">Gestionar</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card text-white bg-success mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Historias Clínicas</h5>
+                                <p class="card-text" th:text="${estadisticas.totalHistorias} + ' registradas'">0 registradas</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-notes-medical fa-2x"></i>
+                            </div>
+                        </div>
+                        <a th:href="@{/historias-clinicas}" class="btn btn-light btn-sm mt-2">Ver todas</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card text-white bg-warning mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Antecedentes</h5>
+                                <p class="card-text" th:text="${estadisticas.totalAntecedentes} + ' registrados'">0 registrados</p>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-file-medical fa-2x"></i>
+                            </div>
+                        </div>
+                        <a th:href="@{/antecedentes-medicos}" class="btn btn-light btn-sm mt-2">Consultar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

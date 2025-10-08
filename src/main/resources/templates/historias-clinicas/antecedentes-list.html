@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+    th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::actions})}">
+
+<head>
+    <title>Antecedentes Médicos</title>
+</head>
+
+<body>
+    <div th:fragment="content">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-medical"></i> Antecedentes Médicos
+                </h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(antecedentes)}" class="text-center text-muted py-4">
+                    <i class="fas fa-file-medical-alt fa-3x mb-3"></i>
+                    <p>No hay antecedentes médicos registrados</p>
+                </div>
+                <div th:if="${!#lists.isEmpty(antecedentes)}">
+                    <div class="mb-3 text-end">
+                        <a th:href="@{/antecedentes-medicos/nuevo/{id}(id=${historia.idHistoria})}"
+                            class="btn btn-success">
+                            <i class="fas fa-plus"></i> Agregar Antecedente
+                        </a>
+                    </div>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Descripción</th>
+                                <th>Gravedad</th>
+                                <th>Estado</th>
+                                <th>Fecha Diagnóstico</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="antecedente : ${antecedentes}">
+                                <td th:text="${antecedente.tipo}"></td>
+                                <td th:text="${antecedente.descripcion}"></td>
+                                <td th:text="${antecedente.gravedad}"></td>
+                                <td th:text="${antecedente.estado}"></td>
+                                <td th:text="${#temporals.format(antecedente.fechaDiagnostico, 'dd/MM/yyyy')}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

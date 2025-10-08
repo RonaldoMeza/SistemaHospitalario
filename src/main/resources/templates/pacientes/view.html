@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/base :: layout(~{::title}, ~{::content}, ~{::actions})}">
+
+<head>
+    <title>Detalles Paciente</title>
+</head>
+
+<body>
+    <div th:fragment="actions">
+        <a th:href="@{/pacientes/editar/{id}(id=${paciente.idPaciente})}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a th:href="@{/pacientes}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div th:fragment="content">
+        <div class="row">
+            <!-- Información Personal -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-user"></i> Información Personal
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">DNI:</div>
+                            <div class="col-sm-8" th:text="${paciente.dni}">12345678</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Nombre Completo:</div>
+                            <div class="col-sm-8" th:text="${paciente.nombres + ' ' + paciente.apellidos}">Nombre
+                                Apellido</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Fecha Nacimiento:</div>
+                            <div class="col-sm-8"
+                                th:text="${#temporals.format(paciente.fechaNacimiento, 'dd/MM/yyyy')}">01/01/1990</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Sexo:</div>
+                            <div class="col-sm-8">
+                                <span th:switch="${paciente.sexo}">
+                                    <span th:case="'M'">Masculino</span>
+                                    <span th:case="'F'">Femenino</span>
+                                    <span th:case="'OTRO'">Otro</span>
+                                </span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Estado:</div>
+                            <div class="col-sm-8">
+                                <span th:if="${paciente.estado == 'ACTIVO'}" class="badge bg-success">Activo</span>
+                                <span th:if="${paciente.estado == 'INACTIVO'}" class="badge bg-danger">Inactivo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de Contacto -->
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-address-book"></i> Información de Contacto
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Teléfono:</div>
+                            <div class="col-sm-8" th:text="${paciente.telefono} ?: 'No registrado'">600000000</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Correo:</div>
+                            <div class="col-sm-8" th:text="${paciente.correo} ?: 'No registrado'">email@ejemplo.com
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Dirección:</div>
+                            <div class="col-sm-8" th:text="${paciente.direccion} ?: 'No registrada'">Dirección completa
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-4 fw-bold">Fecha Registro:</div>
+                            <div class="col-sm-8"
+                                th:text="${#temporals.format(paciente.fechaRegistro, 'dd/MM/yyyy HH:mm')}">01/01/2024
+                                10:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cogs"></i> Acciones Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <a th:href="@{/historias-clinicas/paciente/{id}(id=${paciente.idPaciente})}"
+                            class="btn btn-outline-primary btn-lg w-100">
+                            <i class="fas fa-notes-medical fa-2x mb-2"></i><br>
+                            Ver Historia Clínica
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <form th:action="@{/pacientes/desactivar/{id}(id=${paciente.idPaciente})}" method="post"
+                            th:if="${paciente.estado == 'ACTIVO'}">
+                            <button type="submit" class="btn btn-outline-danger btn-lg w-100"
+                                onclick="return confirmarDesactivacion('[[${paciente.nombres}]]')">
+                                <i class="fas fa-user-slash fa-2x mb-2"></i><br>
+                                Desactivar
+                            </button>
+                        </form>
+                        <form th:action="@{/pacientes/activar/{id}(id=${paciente.idPaciente})}" method="post"
+                            th:if="${paciente.estado == 'INACTIVO'}" style="display: inline;">
+                            <button type="submit" class="btn btn-outline-success btn-lg w-100">
+                                <i class="fas fa-user-check fa-2x mb-2"></i><br>
+                                Activar
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <a th:href="@{/pacientes}" class="btn btn-outline-secondary btn-lg w-100">
+                            <i class="fas fa-list fa-2x mb-2"></i><br>
+                            Volver a Lista
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
