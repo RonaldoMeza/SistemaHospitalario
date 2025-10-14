@@ -18,3 +18,4 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/admin/login", "/css/**", "/js/**", "/images/**", "/error"); // Excluye estas rutas
     }
 }
+    
